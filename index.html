@@ -1,10 +1,12 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%231a73e8'><path d='M15 7.5v-2h-2v2h-2v2h2v2h2v-2h2v-2h-2zM5 9v2h2V9H5zM5 5C3.35 5 2 6.35 2 8v8c0 1.65 1.35 3 3 3h14c1.65 0 3-1.35 3-3V8c0-1.65-1.35-3-3-3H5zm14 11H5c-.55 0-1-.45-1-1V8c0-.55.45-1 1-1h14c.55 0 1 .45 1 1v8c0 .55-.45 1-1 1z'/></svg>" type="image/svg+xml">
   <meta name="description" content="Browse and explore instant games.">
   <title>Instant Games</title>
 
@@ -14,6 +16,8 @@
       var d = window.matchMedia('(prefers-color-scheme: dark)').matches;
       if (t === 'dark' || (t === 'auto' && d)) {
         document.documentElement.classList.add('dark');
+        var m = document.querySelector('meta[name="theme-color"]');
+        if (m) m.content = '#000000';
       }
     })();
   </script>
@@ -955,13 +959,14 @@
 
           const isLiked = likedIds.has(id);
           sheetHeartBtn.setAttribute('aria-pressed', isLiked);
+          sheetHeartBtn.setAttribute('aria-label', isLiked ? 'Remove from favorites' : 'Add to favorites');
           sheetHeartBtn.classList.toggle('liked', isLiked);
           scrollY = window.scrollY;
           Object.assign(document.body.style, { position: 'fixed', top: `-${scrollY}px`, left: '0', right: '0', overflow: 'hidden' });
           const overlay = document.getElementById('sheet-overlay');
           const sheetEl = document.getElementById('sheet');
           sheetEl.scrollTop = 0;
-          overlay.setAttribute('aria-hidden', 'false');
+          overlay.removeAttribute('aria-hidden');
           overlay.classList.add('open');
           sheetEl.classList.add('open');
           requestAnimationFrame(() => sheetEl.focus({ preventScroll: true }));
@@ -988,6 +993,7 @@
           nowLiked ? likedIds.add(id) : likedIds.delete(id);
           saveLiked();
           syncHearts(id, nowLiked);
+          sheetHeartBtn.setAttribute('aria-label', nowLiked ? 'Remove from favorites' : 'Add to favorites');
           if (activeFilter === 'favorites') renderGrid();
         });
 
@@ -1032,7 +1038,7 @@
           _micBtn.classList.add('hidden');
         } else {
           const recognition = new SR();
-          recognition.lang = navigator.language || 'en';
+          recognition.lang = 'en-US';
           recognition.interimResults = false;
           recognition.maxAlternatives = 1;
           recognition.continuous = false;
@@ -1110,6 +1116,8 @@
         var dark = (t === 'dark') || (t === 'auto' && prefersDark);
         document.documentElement.classList.toggle('dark', dark);
         document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+        var tcMeta = document.querySelector('meta[name="theme-color"]');
+        if (tcMeta) tcMeta.content = dark ? '#000000' : '#ffffff';
       }
 
       function getTheme() {
